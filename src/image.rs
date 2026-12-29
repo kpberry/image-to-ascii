@@ -60,6 +60,19 @@ fn rgba_to_grayscale(r: u8, g: u8, b: u8, a: u8) -> f32 {
     luma * alpha
 }
 
+impl From<LumaImage<f32>> for DynamicImage {
+    fn from(value: LumaImage<f32>) -> Self {
+        let mut result = DynamicImage::new_luma8(value.width as u32, value.height as u32);
+        for y in 0..value.height {
+            for x in 0..value.width {
+                let v = (value.get_pixel(x, y) * 255.) as u8;
+                result.put_pixel(x as u32, y as u32, Rgba { 0: [v, v, v, 255] });
+            }
+        }
+        result
+    }
+}
+
 impl LumaImage<f32> {
     pub fn colorimetric_grayscale_from(value: &DynamicImage) -> Self {
         let lumas: Vec<f32> = value
@@ -90,22 +103,7 @@ impl LumaImage<f32> {
             pixels: lumas,
         }
     }
-}
 
-impl From<LumaImage<f32>> for DynamicImage {
-    fn from(value: LumaImage<f32>) -> Self {
-        let mut result = DynamicImage::new_luma8(value.width as u32, value.height as u32);
-        for y in 0..value.height {
-            for x in 0..value.width {
-                let v = (value.get_pixel(x, y) * 255.) as u8;
-                result.put_pixel(x as u32, y as u32, Rgba { 0: [v, v, v, 255] });
-            }
-        }
-        result
-    }
-}
-
-impl LumaImage<f32> {
     pub fn convolve_horizontal(&mut self, kernel: &[f32]) {
         // offset kernel to keep output size the same
         let kernel_col_offset = ((kernel.len() - 1) / 2) as isize;
