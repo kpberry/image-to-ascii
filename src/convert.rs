@@ -218,6 +218,7 @@ pub fn img_to_char_rows(
     brightness_offset: f32,
     brightness_scale: f32,
     edge_brightness_scale: f32,
+    dither: f32,
     algorithm: &ConversionAlgorithm,
 ) -> Vec<Vec<char>> {
     let (width, height) = img.get_dimensions();
@@ -234,7 +235,11 @@ pub fn img_to_char_rows(
         .round() as usize;
 
     let (out_img_width, out_img_height) = (out_width * font.width, out_height * font.height);
-    let resized_image = img.resize(out_img_width, out_img_height);
+    let mut resized_image = img.resize(out_img_width, out_img_height);
+
+    if dither > 0.0 {
+        resized_image.floyd_steinberg_dither(dither);
+    }
 
     let chars: Vec<char> = match algorithm {
         ConversionAlgorithm::Base => {

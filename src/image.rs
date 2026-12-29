@@ -39,6 +39,12 @@ impl<T: Copy> Image<T> for LumaImage<T> {
     }
 }
 
+impl<T> LumaImage<T> {
+    fn pixel_ref_mut(&mut self, x: usize, y: usize) -> &mut T {
+        &mut self.pixels[self.width * y + x]
+    }
+}
+
 #[inline]
 fn rgb_component_to_linear(component: u8) -> f32 {
     let c = (component as f32) / 255.0;
@@ -228,6 +234,29 @@ impl LumaImage<f32> {
         }
 
         result
+    }
+
+    pub fn floyd_steinberg_dither(&mut self, bins: f32) {
+        for y in 0..self.height {
+            for x in 0..self.width {
+                let p = self.pixel_ref_mut(x, y);
+                let np = (*p * (bins - 1.0)).round() / (bins - 1.0);
+                let err = *p - np;
+                *p = np;
+                if x < self.width - 1 {
+                    *self.pixel_ref_mut(x + 1, y) += 7.0/16.0 * err;
+                }
+                if y < self.height - 1 {
+                    if x > 0 {
+                        *self.pixel_ref_mut(x - 1, y + 1) += 3.0/16.0 * err;
+                    }
+                    *self.pixel_ref_mut(x, y + 1) += 5.0/16.0 * err;
+                    if x < self.width - 1 {
+                        *self.pixel_ref_mut(x + 1, y + 1) += 1.0/16.0 * err;
+                    }
+                }
+            }
+        }
     }
 
     pub fn grid(&self) -> Vec<Vec<f32>> {

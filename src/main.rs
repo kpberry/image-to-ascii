@@ -16,10 +16,11 @@ use std::collections::HashMap;
 use std::env::temp_dir;
 use std::fs;
 use std::path::Path;
+use std::process::ExitCode;
 use std::thread::sleep;
 use std::time::{Duration, Instant};
 
-use log::{info, warn};
+use log::{info, warn, error};
 
 mod convert;
 mod font;
@@ -51,6 +52,8 @@ struct Cli {
     naive_grayscale: bool,
     #[clap(long, default_value_t = 1.0)]
     edge_brightness_scale: f32,
+    #[clap(long, default_value_t = 0.0, allow_hyphen_values = true)]
+    dither: f32,
     #[clap(short, long)]
     out_path: Option<String>,
     #[clap(long, default_value_t = 30.0)]
@@ -74,7 +77,7 @@ const FONTS: [(&str, &str); 2] = [
     ("bitocra-13", include_str!("../fonts/bitocra-13.bdf")),
 ];
 
-fn main() {
+fn main() -> ExitCode {
     env_logger::init();
 
     // On Windows, this is unset, but the windows terminal should support truecolor.
@@ -152,6 +155,13 @@ fn main() {
     let edge_brightness_scale = args.edge_brightness_scale;
     info!("edge brightness scale\t{}", edge_brightness_scale);
 
+    let dither = args.dither;
+    if dither == 1.0 {
+        error!("dither value cannot be 1.0");
+        return ExitCode::FAILURE;
+    }
+    info!("dither\t{}", dither);
+
     let naive_grayscale = args.naive_grayscale;
     info!("naive grayscale\t{}", naive_grayscale);
 
@@ -187,6 +197,7 @@ fn main() {
             brightness_offset / 255.,
             brightness_scale,
             edge_brightness_scale,
+            dither,
             &conversion_algorithm,
         );
         frame_char_rows.push(ascii);
@@ -337,4 +348,6 @@ fn main() {
             println!("{}", out_frames[0]);
         }
     }
+
+    return ExitCode::SUCCESS;
 }
