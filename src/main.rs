@@ -59,13 +59,14 @@ struct Cli {
     conversion_algorithm: String,
 }
 
-const ALPHABETS: [(&str, &str); 6] = [
+const ALPHABETS: [(&str, &str); 7] = [
     ("alphabet", include_str!("../alphabets/alphabet.txt")),
     ("letters", include_str!("../alphabets/letters.txt")),
     ("lowercase", include_str!("../alphabets/lowercase.txt")),
     ("minimal", include_str!("../alphabets/minimal.txt")),
     ("symbols", include_str!("../alphabets/symbols.txt")),
     ("uppercase", include_str!("../alphabets/uppercase.txt")),
+    ("slant", include_str!("../alphabets/slant.txt")),
 ];
 
 const FONTS: [(&str, &str); 2] = [
